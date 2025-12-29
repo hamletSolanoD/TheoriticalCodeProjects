@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Pointers - Arquitectura General</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <style>
+        .reveal h1 {
+            font-size: 2.5em;
+        }
+
+        .reveal h2 {
+            font-size: 2em;
+        }
+
+        .reveal h3 {
+            font-size: 1.5em;
+        }
+
+        .reveal p,
+        .reveal li {
+            font-size: 1.2em;
+        }
+
+        .reveal pre code {
+            font-size: 1em;
+            max-height: 500px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <section>
+                <h1>Two Pointers</h1>
+                <h3>Arquitectura General del Patrón</h3>
+            </section>
+
+            <section>
+                <h2>1. Esencia del Patrón</h2>
+            </section>
+            <section>
+                <h3>Prerrequisitos Recomendados</h3>
+                <div style="display: flex; gap: 3em; font-size: 0.75em;">
+                    <ul style="flex: 1; margin: 0;">
+                        <li><strong>Arrays y listas:</strong> almacenamiento, acceso por índice, recorrido secuencial
+                        </li>
+                        <li><strong>Iteración básica:</strong> bucles <code>for</code> y <code>while</code>, movimiento
+                            de índices</li>
+                        <li><strong>Problemas clásicos:</strong> contraste entre fuerza bruta y optimización</li>
+                    </ul>
+                    <ul style="flex: 1; margin: 0;">
+                        <li><strong>Notación Big-O:</strong> complejidad algorítmica para entender la eficiencia de Two
+                            Pointers</li>
+                        <li><strong>Comparaciones:</strong> operadores relacionales y lógicos para evaluar condiciones
+                            entre posiciones</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Prerequisitos Matemáticos</h3>
+                <div
+                    style="font-size: 0.7em; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; padding: 0 20px; text-align: left;">
+                    <div>
+                        <p><strong>🔹 Monotonicidad</strong><br>
+                            La estructura debe tener propiedad ordenada (sorted, temporal). Conocemos su evolución y
+                            podemos
+                            predecir el comportamiento tras mover cada puntero.</p>
+                    </div>
+                    <div>
+                        <p><strong>🔹 Propiedad de Decisión</strong><br>
+                            Criterio claro para mover cada puntero. Cada movimiento es irreversible y excluye datos, por
+                            tanto debe ser una decisión informada.</p>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <p><strong>🔹 Convergencia</strong><br>
+                            Los punteros deben tender a encontrarse o agotarse. Debe existir un criterio de terminación
+                            claro para evitar bucles infinitos.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h3>Definición Fundamental</h3>
+                <div style="font-size: 0.7em; text-align: left; padding: 0 40px;">
+                    <p>Two Pointers utiliza <strong>dos referencias (índices)</strong> que se mueven de manera
+                        coordinada a través de una estructura de datos.</p>
+                    <p>La eficiencia surge de reducir la complejidad de <strong>O(n²) a O(n)</strong> eliminando
+                        iteraciones redundantes.</p>
+                    <p style="color: #42b983;">✓ Eliminamos la necesidad de un bucle interno mediante lógica de
+                        movimientos.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Principio Operativo</h3>
+                <div style="font-size: 0.7em; text-align: left; padding: 0 40px;">
+                    <p><strong>Eliminación de espacio de búsqueda:</strong></p>
+                    <ul style="margin-top: 15px;">
+                        <li>Cada movimiento descarta una porción del espacio de soluciones</li>
+                        <li>Los punteros avanzan basándose en propiedades del problema</li>
+                        <li>La convergencia garantiza exploración completa sin duplicados</li>
+                    </ul>
+                </div>
+            </section>
+            <section>
+                <h2>2. Qué NO es Two Pointers</h2>
+                <h3>La Confusión de los Índices</h3>
+                <p style="font-size: 0.9em; margin-top: 40px;">Two Pointers no es el único patrón que usa múltiples
+                    referencias a posiciones en un array.</p>
+                <p style="font-size: 0.9em;">Esta sección clarifica las diferencias fundamentales con patrones que a
+                    menudo se confunden.</p>
+            </section>
+
+            <section>
+                <h3>Sliding Window: El Primo Hermano</h3>
+                <p style="font-size: 1.1em; margin-top: 60px;"><strong>La confusión:</strong></p>
+                <p style="font-size: 0.95em;">Ambos usan dos índices <code>left</code> y <code>right</code> en un array.
+                </p>
+            </section>
+
+            <section>
+                <h3>Two Pointers: Los Índices SON el Objetivo</h3>
+                <pre style="font-size: 0.65em;"><code>Array: [1, 2, 3, 4, 5, 6, 7, 8]
+        ↑              ↑
+       left          right
+
+Pregunta: ¿arr[left] + arr[right] == target?
+
+Importa: Solo los valores en L y R
+Irrelevante: Todo lo que está entre ellos</code></pre>
+                <p style="font-size: 0.85em; margin-top: 30px;"><strong>Metáfora:</strong> Dos linternas apuntando a
+                    lugares específicos. No importa lo que hay en la oscuridad entre ellas.</p>
+            </section>
+
+            <section>
+                <h3>Sliding Window: Los Índices DEFINEN el Objetivo</h3>
+                <pre style="font-size: 0.65em;"><code>Array: [1, 2, 3, 4, 5, 6, 7, 8]
+        ↑←─────────→↑
+       left       right
+
+Pregunta: ¿Suma de arr[left...right] >= k?
+
+Importa: TODO el contenido del rango
+Crítico: Cada elemento dentro de la ventana</code></pre>
+                <p style="font-size: 0.85em; margin-top: 30px;"><strong>Metáfora:</strong> Una cortina que se
+                    abre/cierra. Todo lo que la cortina cubre es relevante.</p>
+            </section>
+
+            <section>
+                <h3>La Evolución Conceptual</h3>
+                <pre style="font-size: 0.7em; margin-top: 40px;"><code>Two Pointers Puro → Two Pointers con Ventana Variable → Sliding Window Fijo
+     (par)              (rango dinámico)                (rango constante)</code></pre>
+                <p style="font-size: 0.85em; margin-top: 40px;"><strong>Insight:</strong> Sliding Window es una
+                    <strong>especialización</strong> de Two Pointers, no una técnica independiente.
+                </p>
+                <p style="font-size: 0.8em;">Pero cuando el rango importa más que los extremos, dejamos el territorio de
+                    Two Pointers puro.</p>
+            </section>
+
+            <section>
+                <h3>Test Rápido</h3>
+                <div style="font-size: 0.85em; text-align: left; padding: 0 40px; margin-top: 50px;">
+                    <p><strong>Pregunta:</strong> "Si elimino todos los elementos entre mis índices, ¿cambia la
+                        respuesta?"</p>
+                    <ul style="margin-top: 30px; line-height: 1.8;">
+                        <li><strong style="color: #42b983;">NO →</strong> Two Pointers (solo importan los extremos)</li>
+                        <li><strong style="color: #e74c3c;">SÍ →</strong> Sliding Window (importa todo el rango)</li>
+                    </ul>
+                </div>
+            </section>
+
+
+            <section>
+                <h3>Binary Search: El Falso Gemelo</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;"><strong>La confusión:</strong> Ambos usan índices en
+                    arrays ordenados y eliminan espacio de búsqueda.</p>
+                <p style="font-size: 0.85em; margin-top: 30px;"><strong>La diferencia esencial:</strong></p>
+            </section>
+
+            <section>
+                <h3>Binary Search: UN Punto de Decisión</h3>
+                <pre style="font-size: 0.65em; margin-top: 20px;"><code>Array: [1, 3, 5, 7, 9, 11, 13, 15]
+Buscar: 11
+
+[1, 3, 5, 7, 9, 11, 13, 15]
+             ↑
+            mid
+            
+Decisión: ¿mid == target?
+Evaluación: Solo el valor del medio
+Descarta: 50% del espacio (toda una mitad)</code></pre>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Metáfora:</strong> Juego de "adivina el número" -
+                    solo preguntas "¿es este?" y te dicen "más alto/bajo".</p>
+            </section>
+
+            <section>
+                <h3>Two Pointers: DOS Puntos de Decisión</h3>
+                <pre style="font-size: 0.65em; margin-top: 20px;"><code>Array: [1, 3, 5, 7, 9, 11, 13, 15]
+Buscar: suma = 18
+
+[1, 3, 5, 7, 9, 11, 13, 15]
+ ↑                       ↑
+ L                       R
+ 
+Decisión: ¿arr[L] + arr[R] == target?
+Evaluación: Relación entre dos valores
+Descarta: Elementos individuales desde extremos</code></pre>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Metáfora:</strong> Balanza de dos platos -
+                    ajustas ambos lados basándote en su combinación.</p>
+            </section>
+
+            <section>
+                <h3>La Conexión Profunda</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;">Ambos comparten el principio de <strong>eliminación
+                        inteligente de espacio de búsqueda</strong>, pero:</p>
+                <ul style="font-size: 0.8em; margin-top: 30px;">
+                    <li style="margin-bottom: 20px;"><strong>Binary Search:</strong> Requiere monotonía estricta (cada
+                        mitad mantiene orden)</li>
+                    <li><strong>Two Pointers:</strong> Permite búsqueda lineal optimizada (explotas relaciones)</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Caso Híbrido: Matriz 2D Ordenada</h3>
+                <p style="font-size: 0.75em;"><strong>Caso híbrido:</strong> Búsqueda en matriz 2D ordenada (combina
+                    ambos conceptos)</p>
+                <pre style="font-size: 0.6em; margin-top: 15px;"><code>Matriz:
+[1,  4,  7,  11]
+[2,  5,  8,  12]
+[3,  6,  9,  16]
+[10, 13, 14, 17]
+
+Buscar 5:
+Inicio: esquina superior derecha
+[1,  4,  7,  11]
+              ↑ row=0, col=3 (valor=11)
+              
+11 > 5 → mover col--
+[1,  4,  7,  11]
+         ↑ row=0, col=2 (valor=7)
+         
+7 > 5 → mover col--
+...continúa hasta encontrar</code></pre>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>Insight:</strong> Usa índices como Two Pointers
+                    (row, col) pero con lógica de eliminación como Binary Search.</p>
+            </section>
+
+            <section>
+                <h3>Test Rápido</h3>
+                <div
+                    style="margin-top: 50px; padding: 30px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.85em; margin-bottom: 30px;"><strong>Pregunta:</strong> "¿Cuántos valores
+                        necesito para decidir?"</p>
+                    <ul style="font-size: 0.8em; list-style: none;">
+                        <li style="margin-bottom: 20px;">UNO (solo el medio) → Binary Search</li>
+                        <li>DOS (relación entre ambos) → Two Pointers</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Comparación con Patrones Similares</h3>
+                <table style="font-size: 0.55em; margin-top: 10px; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px;">Característica</th>
+                            <th style="padding: 8px;">Two Pointers</th>
+                            <th style="padding: 8px;">Sliding Window</th>
+                            <th style="padding: 8px;">Binary Search</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Qué evalúa</strong></td>
+                            <td style="padding: 8px;">Relación entre 2 posiciones</td>
+                            <td style="padding: 8px;">Contenido de rango</td>
+                            <td style="padding: 8px;">Elemento específico</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Contenido intermedio</strong></td>
+                            <td style="padding: 8px;">Irrelevante</td>
+                            <td style="padding: 8px;">Esencial</td>
+                            <td style="padding: 8px;">Descartado</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Movimiento</strong></td>
+                            <td style="padding: 8px;">Ambos según lógica</td>
+                            <td style="padding: 8px;">Ventana desliza</td>
+                            <td style="padding: 8px;"><code>mid</code> recalcula</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Decisión</strong></td>
+                            <td style="padding: 8px;">Combinación</td>
+                            <td style="padding: 8px;">Propiedades rango</td>
+                            <td style="padding: 8px;">Comparación directa</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Complejidad</strong></td>
+                            <td style="padding: 8px;">O(n)</td>
+                            <td style="padding: 8px;">O(n)</td>
+                            <td style="padding: 8px;">O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Objetivo</strong></td>
+                            <td style="padding: 8px;">Encontrar par/validar</td>
+                            <td style="padding: 8px;">Optimizar subarreglo</td>
+                            <td style="padding: 8px;">Buscar elemento</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;"><strong>Ejemplo</strong></td>
+                            <td style="padding: 8px;">Par con suma X</td>
+                            <td style="padding: 8px;">Substring sin repetidos</td>
+                            <td style="padding: 8px;">¿Existe X?</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            <section>
+                <h3>La Regla de Oro para Identificar Two Pointers</h3>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Un algoritmo es Two Pointers si cumple TODAS
+                        estas condiciones:</strong></p>
+                <ol style="font-size: 0.75em; margin-top: 25px; text-align: left; line-height: 1.8;">
+                    <li>✓ Usa <strong>dos (o más) índices</strong> que se mueven a través de la estructura</li>
+                    <li style="margin-top: 15px;">✓ Los índices se mueven <strong>basándose en la relación entre sus
+                            valores</strong></li>
+                    <li style="margin-top: 15px;">✓ El <strong>objetivo es evaluar pares/extremos</strong>, no rangos
+                        completos</li>
+                    <li style="margin-top: 15px;">✓ Lo que está <strong>entre los índices es irrelevante</strong> para
+                        la decisión</li>
+                    <li style="margin-top: 15px;">✓ Los punteros <strong>convergen o se mueven coordinadamente</strong>
+                        en una sola pasada</li>
+                </ol>
+            </section>
+
+            <section>
+                <h3>Si Falla Cualquiera...</h3>
+                <ul style="font-size: 0.7em; margin-top: 20px; text-align: left; line-height: 1.6;">
+                    <li><strong>Falla (1)</strong> → No es ninguno de estos patrones</li>
+                    <li style="margin-top: 15px;"><strong>Falla (2)</strong> → Probablemente Binary Search (decisión
+                        unaria)</li>
+                    <li style="margin-top: 15px;"><strong>Falla (3) y (4)</strong> → Probablemente Sliding Window
+                        (importa el rango)</li>
+                    <li style="margin-top: 15px;"><strong>Falla (5)</strong> → Probablemente Recursión o Divide &
+                        Conquer</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Test Final: ¿Es Two Pointers Puro?</h3>
+                <pre style="font-size: 0.62em; margin-top: 20px; text-align: left;"><code>Escenario: Tienes [1, 2, 3, 4, 5] con left=0, right=4
+
+<span class="fragment">Pregunta A: "¿arr[left] + arr[right] == 6?"</span>
+<span class="fragment">→ SÍ es Two Pointers PURO (solo importan posiciones 0 y 4)</span>
+
+<span class="fragment">Pregunta B: "¿Suma de arr[0...4] == 15?"</span>
+<span class="fragment">→ NO, es Sliding Window (importa todo el rango)</span>
+
+<span class="fragment">Pregunta C: "¿arr[2] == 3?"</span>
+<span class="fragment">→ NO, es Binary Search (solo importa un valor específico)</span></code></pre>
+            </section>
+
+
+            <section>
+                <h2>3. Patrones de Diseño Two Pointers</h2>
+                <h3 style="margin-top: 40px;">La Taxonomía del Movimiento</h3>
+                <p style="font-size: 0.85em; margin-top: 30px;">Two Pointers no es un algoritmo único, sino una
+                    <strong>familia de patrones</strong> organizados por cómo se mueven los índices. Cada patrón
+                    resuelve problemas distintos mediante mecánicas de movimiento específicas.
+                </p>
+            </section>
+
+            <section>
+                <h3>Las Tres Patrones Fundamentales</h3>
+            </section>
+
+            <section>
+                <h3>1.1 Opposite Direction: La Convergencia</h3>
+                <p style="font-size: 0.85em; margin-top: 30px; font-style: italic;"><strong>Metáfora:</strong> La tijera
+                    cerrándose</p>
+            </section>
+
+            <section>
+                <h3>Opposite Direction: Características</h3>
+                <ul style="font-size: 0.7em; text-align: left; line-height: 1.6; margin-top: 30px;">
+                    <li><strong>Inicio:</strong> Extremos opuestos (<code>L=0</code>, <code>R=n-1</code>)</li>
+                    <li style="margin-top: 15px;"><strong>Movimiento:</strong> Ambos avanzan hacia el centro</li>
+                    <li style="margin-top: 15px;"><strong>Terminación:</strong> <code>L >= R</code> (se cruzan o
+                        encuentran)</li>
+                    <li style="margin-top: 15px;"><strong>Decisión:</strong> Basada en relación combinada (suma,
+                        diferencia, comparación)</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Opposite Direction: Casos de Uso</h3>
+                <ul style="font-size: 0.75em; text-align: left; line-height: 1.8; margin-top: 40px;">
+                    <li>Búsqueda de pares con suma objetivo (Two Sum II)</li>
+                    <li style="margin-top: 20px;">Validación de palíndromos</li>
+                    <li style="margin-top: 20px;">Container with Most Water</li>
+                    <li style="margin-top: 20px;">Trapping Rain Water</li>
+                </ul>
+            </section>
+            <section>
+                <h3>Opposite Direction: Ejemplo Visual</h3>
+                <pre style="font-size: 0.65em; margin-top: 20px;"><code>Inicio:
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+ ↑                       ↑
+ L                       R
+ └─── Máxima distancia ───┘
+
+Iteración 2:
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+    ↑                 ↑
+    L                 R
+    └── Distancia menor ──┘
+
+Convergencia:
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+          ↑     ↑
+          L     R
+          └─ encuentro ─┘</code></pre>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.75em;"><strong>Modelo mental: El Zoom Inverso</strong></p>
+                    <p style="font-size: 0.7em; margin-top: 10px;">Comienzas con la vista panorámica completa y vas
+                        enfocando. Ambos extremos colaboran para encontrar la solución.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>1.2 Same Direction: La Persecución</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;">Los punteros avanzan en la misma dirección, pero con
+                    diferentes velocidades o propósitos.</p>
+            </section>
+
+            <section>
+                <h3>A) Slow-Fast: La Tortuga y la Liebre</h3>
+                <p style="font-size: 0.85em; margin-top: 30px; font-style: italic;"><strong>Metáfora:</strong> Dos
+                    corredores en una pista (potencialmente circular)</p>
+            </section>
+
+            <section>
+                <h3>Slow-Fast: Características</h3>
+                <ul style="font-size: 0.7em; text-align: left; line-height: 1.6; margin-top: 30px;">
+                    <li><strong>Inicio:</strong> Mismo punto (<code>slow = fast = inicio</code>)</li>
+                    <li style="margin-top: 15px;"><strong>Movimiento:</strong> <code>slow</code> avanza 1 paso,
+                        <code>fast</code> avanza 2 pasos
+                    </li>
+                    <li style="margin-top: 15px;"><strong>Terminación:</strong> <code>fast</code> llega al final O se
+                        encuentran</li>
+                    <li style="margin-top: 15px;"><strong>Matemática:</strong> Si hay ciclo de longitud C, se encuentran
+                        en ≤ C iteraciones</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Slow-Fast: Casos de Uso</h3>
+                <ul style="font-size: 0.75em; text-align: left; line-height: 1.8; margin-top: 40px;">
+                    <li>Detección de ciclos (Floyd's Cycle Detection)</li>
+                    <li style="margin-top: 20px;">Encontrar el medio de una lista enlazada</li>
+                    <li style="margin-top: 20px;">Encontrar el k-ésimo desde el final</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Slow-Fast: Ejemplo Visual</h3>
+                <pre
+                    style="font-size: 0.65em; margin-top: 20px; background-color: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; text-align: left;">
+Lista sin ciclo:
+Paso 1: S→   F→→
+Paso 2: S→→  F→→→→
+Paso 3: S→→→ F→→→→→→ (F llega al final)
+
+Lista con ciclo:
+Paso 1: S→   F→→
+Paso 2: S→→  F→→→→
+Paso 3: S→→→ F→→→→→→
+Paso 4: S→→→→ F→→→→ (se encuentran dentro del ciclo)
+    </pre>
+            </section>
+
+            <section>
+                <h3>Modelo Mental: Los Corredores en la Pista</h3>
+                <div
+                    style="margin-top: 40px; padding: 30px; background-color: rgba(255,255,255,0.08); border-radius: 10px; font-size: 0.75em; text-align: left;">
+                    <p style="margin-bottom: 20px;">
+                        Imagina dos corredores en una pista:
+                    </p>
+                    <ul style="line-height: 1.8;">
+                        <li>Si la pista es recta, el corredor rápido llega al final primero.</li>
+                        <li style="margin-top: 15px;">Si la pista es circular, el corredor rápido eventualmente alcanza
+                            al lento por detrás.</li>
+                    </ul>
+                </div>
+            </section>
+
+
+            <section>
+                <h3>Read-Write: Características</h3>
+                <ul style="font-size: 0.65em; text-align: left; line-height: 1.5; margin-top: 20px;">
+                    <li><strong>Inicio:</strong> <code>read = write = 0</code></li>
+                    <li style="margin-top: 12px;"><strong>Movimiento:</strong> <code>read</code> siempre avanza;
+                        <code>write</code> solo cuando hay elemento válido
+                    </li>
+                    <li style="margin-top: 12px;"><strong>Invariante 1:</strong> <code>arr[0...write-1]</code> =
+                        elementos válidos procesados</li>
+                    <li style="margin-top: 12px;"><strong>Invariante 2:</strong> <code>arr[write...read-1]</code> =
+                        elementos descartados</li>
+                    <li style="margin-top: 12px;"><strong>Invariante 3:</strong> <code>arr[read...n-1]</code> =
+                        elementos sin procesar</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Read-Write: Casos de Uso</h3>
+                <ul style="font-size: 0.75em; text-align: left; line-height: 1.8; margin-top: 40px;">
+                    <li>Remove Element / Remove Duplicates</li>
+                    <li style="margin-top: 20px;">Move Zeros</li>
+                    <li style="margin-top: 20px;">Partition arrays (elementos menores/mayores que x)</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Read-Write: Ejemplo Visual</h3>
+                <pre style="font-size: 0.50em; margin-top: 15px; text-align: left;"><code>Array original: [1, 0, 2, 0, 3, 0, 4]
+                 R
+                 W
+
+Paso 1: [1, 0, 2, 0, 3, 0, 4]
+         ↑  R
+         W
+         (1 es válido, se copia)
+
+Paso 2: [1, 0, 2, 0, 3, 0, 4]
+            ↑  R
+            W
+            (0 se salta, W no avanza)
+
+Paso 3: [1, 2, 2, 0, 3, 0, 4]
+            ↑     R
+            W
+            (2 es válido, se copia)
+
+Resultado: [1, 2, 3, 4, ...]
+               ↑
+               W (nueva longitud)</code></pre>
+                <div
+                    style="margin-top: 20px; padding: 15px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.50em;"><strong>Insight clave:</strong> <code>write ≤ read</code> siempre. El
+                        lector examina todo; el escritor solo guarda lo bueno.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>C) Anchored: La Ventana Dinámica</h3>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Nota crítica:</strong> Aunque técnicamente usa
+                    dos punteros, este patrón está en la frontera con Sliding Window.</p>
+            </section>
+
+            <section>
+                <h3>Anchored: Diferencia con Sliding Window</h3>
+                <ul style="font-size: 0.8em; text-align: left; line-height: 1.8; margin-top: 40px;">
+                    <li><strong>Aquí:</strong> Ventana de tamaño <strong>variable</strong>, se expande/contrae según
+                        condición</li>
+                    <li style="margin-top: 20px;"><strong>Sliding Window clásico:</strong> Ventana de tamaño
+                        <strong>fijo</strong> que se desliza
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Anchored: Ejemplo Visual</h3>
+                <pre style="font-size: 0.6em; margin-top: 20px;"><code>String: "eceba", k=2 (máximo 2 caracteres distintos)
+
+[e c e b a]
+ ↑
+ L,R → ventana válida {e:1}
+
+[e c e b a]
+ ↑   ↑
+ L   R → ventana válida {e:2, c:1}
+
+[e c e b a]
+ ↑     ↑
+ L     R → ventana válida {e:2, c:1}
+
+[e c e b a]
+ ↑       ↑
+ L       R → ¡inválida! {e:2, c:1, b:1} (3 distintos)
+ 
+Contraer:
+[e c e b a]
+     ↑   ↑
+     L   R → válida {e:1, b:1}</code></pre>
+            </section>
+            <section>
+                <h3>La Esencia Unificada</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;">Todos los patrones Two Pointers comparten:</p>
+                <ol style="font-size: 0.7em; text-align: left; line-height: 1.6; margin-top: 20px;">
+                    <li><strong>Múltiples referencias</strong> moviéndose coordinadamente</li>
+                    <li style="margin-top: 12px;"><strong>Eliminación inteligente</strong> de espacio de búsqueda</li>
+                    <li style="margin-top: 12px;"><strong>Convergencia garantizada</strong> hacia solución o terminación
+                    </li>
+                    <li style="margin-top: 12px;"><strong>Complejidad O(n)</strong> vs O(n²) de fuerza bruta</li>
+                </ol>
+                <div
+                    style="margin-top: 25px; padding: 15px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.65em; line-height: 1.5;"><strong>Recordatorio final:</strong> El patrón no es
+                        "usar dos índices", es <strong>usar dos índices con lógica de movimiento que explota propiedades
+                            estructurales del problema</strong> para evitar revisiones exhaustivas.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>4. Framework de Reconocimiento</h2>
+                <h3 style="margin-top: 30px;">Identificando Cuándo y Cuál</h3>
+            </section>
+
+            <section>
+                <h3>El Árbol de Decisión</h3>
+                <ol style="font-size: 0.85em; text-align: left; line-height: 2; margin-top: 50px;">
+                    <li><strong>Nivel 1:</strong> ¿Es candidato para Two Pointers? (Tests de validación)</li>
+                    <li style="margin-top: 20px;"><strong>Nivel 2:</strong> ¿Qué familia de Two Pointers? (Árbol de
+                        clasificación)</li>
+                    <li style="margin-top: 20px;"><strong>Nivel 3:</strong> Validación final (Checklist de correctitud)
+                    </li>
+                </ol>
+            </section>
+
+            <section>
+                <h3>Nivel 1: Tests de Validación General</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;">Estos tests determinan si Two Pointers es aplicable al
+                    problema.</p>
+            </section>
+
+            <section>
+                <h3>1.1 Test del Ordenamiento</h3>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Pregunta:</strong> "Si ordeno el array, ¿destruyo
+                    información esencial?"</p>
+            </section>
+
+            <section>
+                <h3>Test del Ordenamiento: Ejemplos</h3>
+                <pre style="font-size: 0.65em; margin-top: 20px;"><code>Ejemplo A: "Encuentra dos números que sumen target"
+¿Ordenar destruye info? NO → las posiciones originales no importan
+Conclusión: ✓ Candidato para Opposite Direction
+
+Ejemplo B: "Encuentra el subarray contiguo de suma máxima"
+¿Ordenar destruye info? SÍ → la continuidad se pierde
+Conclusión: ✗ NO usar Two Pointers (usar Kadane's)</code></pre>
+                <p style="font-size: 0.75em; margin-top: 25px;"><strong>Variante:</strong> Si necesitas preservar
+                    índices originales, ordena con etiquetas:</p>
+                <pre style="font-size: 0.65em; margin-top: 15px;"><code>nums_indexed = nums.map((val, idx) => ({val, idx}))
+nums_indexed.sort((a, b) => a.val - b.val)</code></pre>
+            </section>
+
+            <section>
+                <h3>Test del Ordenamiento: Señales</h3>
+                <div
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 25px; font-size: 0.65em;">
+                    <div>
+                        <p style="font-weight: bold; margin-bottom: 12px;">El orden SÍ importa:</p>
+                        <ul style="text-align: left; line-height: 1.5;">
+                            <li>Palabras clave: "subarray", "contiguo", "consecutivo"</li>
+                            <li style="margin-top: 8px;">Menciona "índices" o "posiciones originales"</li>
+                            <li style="margin-top: 8px;">Necesitas mantener relaciones de vecindad</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p style="font-weight: bold; margin-bottom: 12px;">El orden NO importa:</p>
+                        <ul style="text-align: left; line-height: 1.5;">
+                            <li>Palabras clave: "par de números", "dos elementos", "cualquier combinación"</li>
+                            <li style="margin-top: 8px;">Solo importan los valores, no dónde están</li>
+                            <li style="margin-top: 8px;">Puedes reordenar sin perder la solución</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h3>1.2 Test de la Propiedad Transitiva</h3>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Pregunta:</strong> "¿La decisión de descartar un
+                    elemento es <strong>definitiva e irreversible</strong>?"</p>
+            </section>
+
+            <section>
+                <h3>Propiedad Transitiva: Caso Positivo</h3>
+                <pre style="font-size: 0.58em; margin-top: 15px; text-align: left;"><code>Array: [1, 3, 5, 7, 9], target=10
+Estado: L=0 (val=1), R=4 (val=9)
+suma = 10 ✓
+
+Análisis: Si sum < 10, ¿podemos descartar L=1 para siempre?
+
+Razonamiento:
+  1 + 9 = 10 (máximo posible con 1)
+  1 + 7 = 8 < 10
+  1 + 5 = 6 < 10
+  1 + cualquier valor < 9 será < 10
+  
+Conclusión: ✓ SÍ, descartar 1 es definitivo</code></pre>
+                <div
+                    style="margin-top: 20px; padding: 15px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.65em; line-height: 1.5;"><strong>El ordenamiento crea una garantía:</strong>
+                        Si el valor más grande no funciona con 1, ningún valor menor funcionará.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Propiedad Transitiva: Caso Negativo</h3>
+                <pre style="font-size: 0.58em; margin-top: 15px; text-align: left;"><code>Array: [3, 9, 1, 7, 5], target=10
+Estado: L=0 (val=3), R=4 (val=5)
+suma = 8 < 10
+
+Análisis: ¿Podemos descartar L=3?
+
+Problema:
+  NO sabemos si más adelante hay un valor > 5
+  3 + 7 = 10 podría ser la solución (¡está entre L y R!)
+  
+Conclusión: ✗ NO podemos descartar sin revisar todo</code></pre>
+                <div
+                    style="margin-top: 20px; padding: 15px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.65em; line-height: 1.5;"><strong>Sin orden, no hay garantías:</strong> Cada
+                        elemento potencialmente se combina con cualquier otro.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Propiedad Transitiva: Regla de Oro</h3>
+                <div
+                    style="margin-top: 60px; padding: 30px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.85em; line-height: 1.8;">Two Pointers requiere que puedas <strong>garantizar
+                            matemáticamente</strong> que descartar un elemento no elimina soluciones posibles. Esto
+                        generalmente requiere alguna forma de <strong>orden</strong> o <strong>estructura
+                            predecible</strong>.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>1.3 Test de Complejidad Objetivo</h3>
+                <p style="font-size: 0.8em; margin-top: 30px;"><strong>Pregunta:</strong> "¿La fuerza bruta sería O(n²)
+                    o peor?"</p>
+            </section>
+
+            <section>
+                <h3>Test de Complejidad: Ejemplo Positivo</h3>
+                <pre style="font-size: 0.6em; margin-top: 20px; text-align: left;"><code>Problema: "Encuentra par con suma X"
+
+Fuerza bruta:
+  for i in 0..n:
+    for j in i+1..n:
+      if arr[i] + arr[j] == X
+      
+Complejidad: O(n²) → ✓ Two Pointers puede optimizar a O(n)</code></pre>
+                <div
+                    style="margin-top: 25px; padding: 15px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.68em; line-height: 1.5;"><strong>Señal clave:</strong> Si ya estás pensando
+                        "necesito dos bucles anidados", Two Pointers podría ser la optimización.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Test de Complejidad: Ejemplo Negativo</h3>
+                <pre style="font-size: 0.6em; margin-top: 20px; text-align: left;"><code>Problema: "Encuentra el máximo del array"
+
+Fuerza bruta:
+  max = arr[0]
+  for i in 1..n:
+    max = max(max, arr[i])
+    
+Complejidad: O(n) → ✗ Two Pointers no mejora nada</code></pre>
+                <div
+                    style="margin-top: 25px; padding: 15px; background-color: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                    <p style="font-size: 0.68em; line-height: 1.5;"><strong>Conclusión:</strong> Si la solución ingenua
+                        ya es O(n), Two Pointers no aporta ventaja.</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Nivel 2: Árbol de Clasificación de Patrones</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;">Una vez confirmado que Two Pointers es aplicable, usa
+                    este árbol de decisión:</p>
+            </section>
+
+            <section>
+                <h3>Pregunta 1: ¿Dónde Inician los Punteros?</h3>
+                <pre style="font-size: 0.7em; margin-top: 30px;"><code>┌─────────────────────────────────────┐
+│ ¿Dónde inician los punteros?        │
+└─────────────────────────────────────┘
+           │
+           ├─→ Extremos opuestos (L=0, R=n-1)
+           │   └─→ OPPOSITE DIRECTION
+           │
+           └─→ Mismo punto (L=0, R=0 o ambos en head)
+               └─→ SAME DIRECTION
+                   │
+                   ├─→ ¿Velocidades diferentes?
+                   │   └─→ SÍ → SLOW-FAST
+                   │
+                   └─→ ¿Uno lee, otro escribe?
+                       └─→ SÍ → READ-WRITE</code></pre>
+            </section>
+
+            <section>
+                <h3>Pregunta 2: ¿Qué Estamos Evaluando?</h3>
+                <pre style="font-size: 0.65em; margin-top: 20px;"><code>┌─────────────────────────────────────────┐
+│ ¿Qué importa en el problema?            │
+└─────────────────────────────────────────┘
+           │
+           ├─→ Relación entre DOS valores específicos
+           │   Ejemplos: suma, diferencia, producto
+           │   └─→ OPPOSITE DIRECTION
+           │
+           ├─→ TODO el contenido entre los punteros
+           │   Ejemplos: suma del rango, caracteres únicos
+           │   └─→ ANCHORED (frontera con Sliding Window)
+           │
+           ├─→ Existencia de ciclo o punto medio
+           │   Ejemplos: lista cíclica, mitad de lista
+           │   └─→ SLOW-FAST
+           │
+           └─→ Filtrar/eliminar elementos in-place
+               Ejemplos: remover duplicados, mover ceros
+               └─→ READ-WRITE</code></pre>
+            </section>
+
+            <section>
+                <h3>Pregunta 3: ¿Cuál es la Estructura de Datos?</h3>
+                <pre style="font-size: 0.75em; margin-top: 40px;"><code>┌─────────────────────────────────────┐
+│ ¿En qué estructura trabajamos?      │
+└─────────────────────────────────────┘
+           │
+           ├─→ Array ordenado
+           │   └─→ Probablemente OPPOSITE DIRECTION
+           │
+           ├─→ Array sin orden específico
+           │   └─→ Probablemente READ-WRITE o ANCHORED
+           │
+           └─→ Lista enlazada
+               └─→ Probablemente SLOW-FAST</code></pre>
+            </section>
+
+            <section>
+                <h3>Nivel 3: Las Tres Preguntas Obligatorias</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;">Antes de implementar, valida tu elección respondiendo:
+                </p>
+            </section>
+
+            <section>
+                <h3>Pregunta 1: ¿Qué Representa Cada Puntero?</h3>
+                <div style="font-size: 0.68em; text-align: left; margin-top: 25px;">
+                    <p><strong>Opposite Direction:</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>L representa: El candidato desde el extremo izquierdo
+R representa: El candidato desde el extremo derecho
+Relación: Evaluamos arr[L] combinado con arr[R]</code></pre>
+
+                    <p style="margin-top: 20px;"><strong>Slow-Fast:</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Slow representa: Posición que avanza 1 paso a la vez
+Fast representa: Posición que avanza 2 pasos a la vez
+Relación: Detectamos cuando se encuentran o Fast termina</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h3>Pregunta 1: Continuación</h3>
+                <div style="font-size: 0.68em; text-align: left; margin-top: 25px;">
+                    <p><strong>Read-Write:</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Read representa: Índice que examina cada elemento
+Write representa: Posición donde copiamos elementos válidos
+Relación: Write solo avanza cuando Read encuentra algo válido</code></pre>
+
+                    <p style="margin-top: 20px;"><strong>Anchored:</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Left representa: Inicio de la ventana válida
+Right representa: Fin de la ventana válida
+Relación: El rango [Left, Right] cumple cierta propiedad</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h3>Pregunta 2: ¿Qué Condición Hace Mover Cada Puntero?</h3>
+                <div style="font-size: 0.68em; text-align: left; margin-top: 25px;">
+                    <p><strong>Opposite Direction (determinista):</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Muevo L cuando: La combinación es "muy pequeña"
+Muevo R cuando: La combinación es "muy grande"
+Certeza: Siempre sé cuál mover basándome en la comparación</code></pre>
+
+                    <p style="margin-top: 20px;"><strong>Slow-Fast (rítmico):</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Muevo Slow: Siempre 1 paso por iteración
+Muevo Fast: Siempre 2 pasos por iteración
+Certeza: El movimiento es fijo, no depende de condiciones</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h3>Pregunta 2: Continuación</h3>
+                <div style="font-size: 0.68em; text-align: left; margin-top: 25px;">
+                    <p><strong>Read-Write (condicional):</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Muevo Read: Siempre avanza (examina todo)
+Muevo Write: Solo cuando Read encuentra elemento válido
+Certeza: Read incondicional, Write condicional</code></pre>
+
+                    <p style="margin-top: 20px;"><strong>Anchored (condicional bidireccional):</strong></p>
+                    <pre style="font-size: 1em; margin-top: 10px;"><code>Expando Right: Mientras la ventana sea válida
+Contraigo Left: Cuando la ventana se invalida
+Certeza: Depende de validar propiedad del rango completo</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h3>Pregunta 3: ¿Cuándo Termina el Algoritmo?</h3>
+                <div style="font-size: 0.7em; text-align: left; margin-top: 25px; line-height: 1.8;">
+                    <p><strong>Opposite Direction:</strong></p>
+                    <p style="margin-left: 20px;">Terminación: <code>L >= R</code> (se cruzaron)<br>Invariante: Hemos
+                        explorado todos los pares posibles</p>
+
+                    <p style="margin-top: 20px;"><strong>Slow-Fast:</strong></p>
+                    <p style="margin-left: 20px;">Terminación: Fast llegó al final O
+                        <code>Slow == Fast</code><br>Invariante: Si hay ciclo, Fast alcanza a Slow
+                    </p>
+
+                    <p style="margin-top: 20px;"><strong>Read-Write:</strong></p>
+                    <p style="margin-left: 20px;">Terminación: Read llegó al final del array<br>Invariante: Write marca
+                        la nueva longitud del array procesado</p>
+
+                    <p style="margin-top: 20px;"><strong>Anchored:</strong></p>
+                    <p style="margin-left: 20px;">Terminación: Right llegó al final del array<br>Invariante: Hemos
+                        explorado todas las ventanas posibles</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Guía de Decisión Rápida (1/2)</h3>
+                <table style="font-size: 0.55em; margin-top: 15px; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px;">Problema</th>
+                            <th style="padding: 8px;">Patrón</th>
+                            <th style="padding: 8px;">Validación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 8px;">"Encuentra <strong>dos números</strong> suma X"</td>
+                            <td style="padding: 8px;">Opposite Direction</td>
+                            <td style="padding: 8px;">✓ Array ordenado<br>✓ Relación valores</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">"¿Es <strong>palíndromo</strong>?"</td>
+                            <td style="padding: 8px;">Opposite Direction</td>
+                            <td style="padding: 8px;">✓ Comparar extremos<br>✓ Converger centro</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">"Detecta <strong>ciclo</strong>"</td>
+                            <td style="padding: 8px;">Slow-Fast</td>
+                            <td style="padding: 8px;">✓ Lista enlazada<br>✓ Velocidades diferentes</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">"<strong>Punto medio</strong>"</td>
+                            <td style="padding: 8px;">Slow-Fast</td>
+                            <td style="padding: 8px;">✓ Fast termina = Slow medio</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h3>Guía de Decisión Rápida (2/2)</h3>
+                <table style="font-size: 0.55em; margin-top: 15px; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px;">Problema</th>
+                            <th style="padding: 8px;">Patrón</th>
+                            <th style="padding: 8px;">Validación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 8px;">"<strong>Elimina duplicados</strong> in-place"</td>
+                            <td style="padding: 8px;">Read-Write</td>
+                            <td style="padding: 8px;">✓ Modificación in-place<br>✓ Filtrado selectivo</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">"<strong>Mueve ceros</strong> al final"</td>
+                            <td style="padding: 8px;">Read-Write</td>
+                            <td style="padding: 8px;">✓ Particionamiento<br>✓ Reordenación</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">"Substring <strong>más largo</strong>"</td>
+                            <td style="padding: 8px;">Anchored</td>
+                            <td style="padding: 8px;">✓ Propiedad rango<br>✓ Ventana variable</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">"<strong>Ordena</strong> 0s, 1s, 2s"</td>
+                            <td style="padding: 8px;">Multiple</td>
+                            <td style="padding: 8px;">✓ Tres regiones<br>✓ Dutch Flag</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h3>Checklist de Validación Final</h3>
+                <p style="font-size: 0.7em; margin-top: 20px;">Antes de escribir código, confirma:</p>
+                <ul style="font-size: 0.65em; text-align: left; line-height: 1.6; margin-top: 20px; list-style: none;">
+                    <li>□ He identificado QUÉ evalúo (valores específicos vs rango)</li>
+                    <li style="margin-top: 10px;">□ Sé CUÁNDO mover cada puntero (condición clara)</li>
+                    <li style="margin-top: 10px;">□ Puedo GARANTIZAR que no pierdo soluciones al descartar</li>
+                    <li style="margin-top: 10px;">□ La TERMINACIÓN está bien definida</li>
+                    <li style="margin-top: 10px;">□ La COMPLEJIDAD mejora de O(n²) a O(n)</li>
+                    <li style="margin-top: 10px;">□ El patrón elegido COINCIDE con la estructura de datos</li>
+                </ul>
+            </section>
+            <section>
+                <h2>5. Errores Comunes y Trampas</h2>
+            </section>
+
+            <section>
+                <h2>6. Optimizaciones Avanzadas</h2>
+            </section>
+
+            <section>
+                <h2>7. Ejemplos</h2>
+            </section>
+
+            <section>
+                <h3>Reverse String</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;"><strong>LeetCode #344</strong></p>
+                <p style="font-size: 0.8em; margin-top: 30px;">Invertir un string in-place con O(1) espacio extra.</p>
+                <div
+                    style="margin-top: 40px; padding: 25px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.75em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/reverse-string/"
+                            style="color: #4287f5;">leetcode.com/problems/reverse-string/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Reverse String - Clasificación</h3>
+                <div
+                    style="margin-top: 50px; padding: 30px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.9em; margin-bottom: 25px;"><strong>Patrón:</strong> Opposite Direction</p>
+                    <ul style="font-size: 0.8em; text-align: left; line-height: 1.8;">
+                        <li>✓ Punteros inician en extremos (<code>L=0</code>, <code>R=n-1</code>)</li>
+                        <li style="margin-top: 15px;">✓ Convergen hacia el centro intercambiando valores</li>
+                        <li style="margin-top: 15px;">✓ Terminan cuando <code>L >= R</code></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Valid Palindrome</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;"><strong>LeetCode #125</strong></p>
+                <p style="font-size: 0.8em; margin-top: 30px;">Verificar si un string es palíndromo (ignorando
+                    no-alfanuméricos y case-insensitive).</p>
+                <div
+                    style="margin-top: 40px; padding: 25px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.75em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/valid-palindrome/"
+                            style="color: #4287f5;">leetcode.com/problems/valid-palindrome/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Valid Palindrome - Clasificación</h3>
+                <div
+                    style="margin-top: 50px; padding: 30px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.9em; margin-bottom: 25px;"><strong>Patrón:</strong> Opposite Direction</p>
+                    <ul style="font-size: 0.8em; text-align: left; line-height: 1.8;">
+                        <li>✓ Punteros inician en extremos del string</li>
+                        <li style="margin-top: 15px;">✓ Saltan caracteres no-alfanuméricos</li>
+                        <li style="margin-top: 15px;">✓ Comparan caracteres en lowercase</li>
+                        <li style="margin-top: 15px;">✓ Convergen validando simetría</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Valid Palindrome II</h3>
+                <p style="font-size: 0.85em; margin-top: 40px;"><strong>LeetCode #680</strong></p>
+                <p style="font-size: 0.8em; margin-top: 30px;">Verificar si un string puede ser palíndromo después de
+                    eliminar como máximo un carácter.</p>
+                <div
+                    style="margin-top: 40px; padding: 25px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.75em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/valid-palindrome-ii/"
+                            style="color: #4287f5;">leetcode.com/problems/valid-palindrome-ii/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Valid Palindrome II - Clasificación</h3>
+                <div
+                    style="margin-top: 50px; padding: 30px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.9em; margin-bottom: 25px;"><strong>Patrón:</strong> Opposite Direction</p>
+                    <ul style="font-size: 0.8em; text-align: left; line-height: 1.8;">
+                        <li>✓ Similar a Valid Palindrome</li>
+                        <li style="margin-top: 15px;">✓ Al encontrar mismatch, prueba saltar <code>L</code> o
+                            <code>R</code>
+                        </li>
+                        <li style="margin-top: 15px;">✓ Valida si el resto es palíndromo</li>
+                        <li style="margin-top: 15px;">✓ Permite una única eliminación</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Merge Strings Alternately</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #1768</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Fusionar dos strings alternando caracteres, comenzando
+                    con el primero.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/merge-strings-alternately/"
+                            style="color: #4287f5;">leetcode.com/problems/merge-strings-alternately/</a>
+                    </p>
+                </div>
+            </section>
+            <section>
+                <h3>Merge Strings Alternately - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.8em; margin-bottom: 20px;"><strong>Patrón:</strong> Same Direction (Similar a
+                        Read-Write)</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6;">
+                        <li>✓ Dos punteros avanzan en paralelo (<code>i</code>, <code>j</code>)</li>
+                        <li style="margin-top: 12px;">✓ Ambos avanzan coordinadamente (uno por iteración)</li>
+                        <li style="margin-top: 12px;">✓ Maneja strings de diferente longitud</li>
+                        <li style="margin-top: 12px;">✓ Append caracteres restantes al final</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Merge Sorted Array</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #88</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Fusionar dos arrays ordenados en uno solo, in-place en el
+                    primer array.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/merge-sorted-array/"
+                            style="color: #4287f5;">leetcode.com/problems/merge-sorted-array/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Merge Sorted Array - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.8em; margin-bottom: 20px;"><strong>Patrón:</strong> Opposite Direction
+                        (Reverse)</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6;">
+                        <li>✓ Tres punteros: <code>i</code>, <code>j</code>, <code>k</code></li>
+                        <li style="margin-top: 12px;">✓ <code>i</code> y <code>j</code> en finales de arrays válidos
+                        </li>
+                        <li style="margin-top: 12px;">✓ <code>k</code> en final de nums1 (destino)</li>
+                        <li style="margin-top: 12px;">✓ Llenan de atrás hacia adelante (evita overwrite)</li>
+                        <li style="margin-top: 12px;">✓ Comparan y colocan el mayor en <code>k</code></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Two Sum II - Input Array Is Sorted</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #167</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Encontrar dos números en array ordenado que sumen un
+                    target específico.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+                            style="color: #4287f5;">leetcode.com/problems/two-sum-ii-input-array-is-sorted/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Two Sum II - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.8em; margin-bottom: 20px;"><strong>Patrón:</strong> Opposite Direction
+                        (Clásico)</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6;">
+                        <li>✓ El ejemplo quintaesencial de Two Pointers</li>
+                        <li style="margin-top: 12px;">✓ <code>L=0</code>, <code>R=n-1</code></li>
+                        <li style="margin-top: 12px;">✓ Si <code>sum < target</code> → <code>L++</code></li>
+                        <li style="margin-top: 12px;">✓ Si <code>sum > target</code> → <code>R--</code></li>
+                        <li style="margin-top: 12px;">✓ Explota el ordenamiento para O(n)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>3Sum</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #15</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Encontrar todos los triplets únicos que suman cero.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/3sum/"
+                            style="color: #4287f5;">leetcode.com/problems/3sum/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>3Sum - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.8em; margin-bottom: 20px;"><strong>Patrón:</strong> Opposite Direction
+                        (Nested)</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6;">
+                        <li>✓ Reducción a Two Sum II</li>
+                        <li style="margin-top: 12px;">✓ Loop externo fija un elemento <code>nums[i]</code></li>
+                        <li style="margin-top: 12px;">✓ Two Pointers en <code>nums[i+1...n]</code></li>
+                        <li style="margin-top: 12px;">✓ Busca par que sume <code>-nums[i]</code></li>
+                        <li style="margin-top: 12px;">✓ Maneja duplicados con <code>skip</code></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>4Sum</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #18</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Encontrar todos los quadruplets únicos que suman un
+                    target.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/4sum/"
+                            style="color: #4287f5;">leetcode.com/problems/4sum/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>4Sum - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.8em; margin-bottom: 20px;"><strong>Patrón:</strong> Opposite Direction
+                        (Double Nested)</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6;">
+                        <li>✓ Extensión de 3Sum</li>
+                        <li style="margin-top: 12px;">✓ Dos loops externos fijan <code>nums[i]</code> y
+                            <code>nums[j]</code></li>
+                        <li style="margin-top: 12px;">✓ Two Pointers en <code>nums[j+1...n]</code></li>
+                        <li style="margin-top: 12px;">✓ Busca par que sume <code>target - nums[i] - nums[j]</code></li>
+                        <li style="margin-top: 12px;">✓ Complejidad O(n³)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Container With Most Water</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #11</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Encontrar dos líneas que formen el contenedor con más
+                    agua.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/container-with-most-water/"
+                            style="color: #4287f5;">leetcode.com/problems/container-with-most-water/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Container With Most Water - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.8em; margin-bottom: 20px;"><strong>Patrón:</strong> Opposite Direction</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6;">
+                        <li>✓ Comienza con máxima anchura (<code>L=0</code>, <code>R=n-1</code>)</li>
+                        <li style="margin-top: 12px;">✓ Área = <code>min(height[L], height[R]) * (R - L)</code></li>
+                        <li style="margin-top: 12px;">✓ Mueve el puntero con menor altura</li>
+                        <li style="margin-top: 12px;">✓ Greedy: busca líneas más altas</li>
+                        <li style="margin-top: 12px;">✓ Track del máximo encontrado</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Trapping Rain Water</h3>
+                <p style="font-size: 0.75em; margin-top: 20px;"><strong>LeetCode #42</strong></p>
+                <p style="font-size: 0.7em; margin-top: 20px;">Calcular cuánta agua puede ser atrapada después de
+                    llover.</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background-color: rgba(66, 135, 245, 0.1); border-left: 4px solid #4287f5; border-radius: 5px;">
+                    <p style="font-size: 0.65em; margin: 0;">
+                        <strong>Link:</strong> <a href="https://leetcode.com/problems/trapping-rain-water/"
+                            style="color: #4287f5;">leetcode.com/problems/trapping-rain-water/</a>
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Trapping Rain Water - Clasificación</h3>
+                <div
+                    style="margin-top: 30px; padding: 25px; background-color: rgba(76, 175, 80, 0.1); border-radius: 10px;">
+                    <p style="font-size: 0.75em; margin-bottom: 20px;"><strong>Patrón:</strong> Opposite Direction
+                        (Advanced)</p>
+                    <ul style="font-size: 0.65em; text-align: left; line-height: 1.5;">
+                        <li>✓ Mantiene <code>leftMax</code> y <code>rightMax</code></li>
+                        <li style="margin-top: 10px;">✓ Si <code>height[L] < height[R]</code>:
+                            <ul style="margin-top: 6px; margin-left: 18px;">
+                                <li>Agua en L = <code>max(0, leftMax - height[L])</code></li>
+                                <li>Actualiza <code>leftMax</code>, mueve <code>L++</code></li>
+                            </ul>
+                        </li>
+                        <li style="margin-top: 10px;">✓ Similar para el lado derecho</li>
+                        <li style="margin-top: 10px;">✓ El puntero con menor altura es el límite</li>
+                        <li style="margin-top: 10px;">✓ O(n) tiempo, O(1) espacio</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Conclusión - Ejemplos</h3>
+                <div style="margin-top: 30px;">
+                    <p style="font-size: 0.75em; line-height: 1.7;">Todos estos problemas demuestran la versatilidad del
+                        patrón Two Pointers:</p>
+                    <ul style="font-size: 0.7em; text-align: left; line-height: 1.6; margin-top: 25px;">
+                        <li><strong>Opposite Direction</strong> domina (8/10 problemas)</li>
+                        <li style="margin-top: 12px;">Aprovechan propiedades de <strong>arrays ordenados</strong></li>
+                        <li style="margin-top: 12px;">Reducen complejidad de O(n²) → O(n)</li>
+                        <li style="margin-top: 12px;">Algunos son <strong>building blocks</strong> para otros (Two Sum
+                            II → 3Sum → 4Sum)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h1>¡Gracias!</h1>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            slideNumber: true,
+            transition: 'slide',
+            center: true
+        });
+    </script>
+</body>
+
+</html>
